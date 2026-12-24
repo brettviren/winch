@@ -28,3 +28,4 @@ cut*
 
 native
 uv.lock
+.python-version
