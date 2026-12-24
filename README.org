@@ -66,6 +66,10 @@ $ winch completions -s zsh -o ~/.zfunc/_winch
 For zsh, put ~fpath+=~/.zfunc~ before ~compinit~ in =~/.zshrc=.  An existing file
 is only overwritten with ~-f/--force~.  No *winch* configuration file is needed.
 
+Besides commands and options, this completes names of recipes, runs, layers (and
+their variables for ~--set~), kinds, attributes and images from the configuration
+given by ~-c/--config~ or ~WINCH_CONFIG~.  Podman is not asked.
+
 ** Commands
 
 Most *winch* commands require a *winch* configuration file.  Here we will give

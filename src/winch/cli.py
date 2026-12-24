@@ -6,6 +6,11 @@ Command line interface to winch.
 
 import click
 
+from .completers import (complete_attribute, complete_config, complete_dep,
+                         complete_dir, complete_file, complete_image,
+                         complete_instances, complete_kind, complete_log_level,
+                         complete_recipe, complete_run, complete_set,
+                         complete_stack)
 from .completions import add_completions
 from .util import setup_logging, debug, warn, error, self_format, assure_file, SafeDict, looks_like_digest
 from .config import (load_config, build_search_path, parse as parse_config,
@@ -100,15 +105,15 @@ class Main:
 cmddef = dict(context_settings = dict(auto_envvar_prefix='WINCH',
                                       help_option_names=['-h', '--help']))
 @click.option("-c", "--config", "config",
-              multiple=True,
+              multiple=True, shell_complete=complete_config,
               help="Specify a config file (may be comma-separated, repeatable)")
 @click.option("-p", "--path", "paths",
-              multiple=True,
+              multiple=True, shell_complete=complete_dir,
               help="Add a ':'-separated search path for config/include files "
                    "(repeatable; appended before WINCH_PATH)")
-@click.option("-l","--log-output", multiple=True,
+@click.option("-l","--log-output", multiple=True, shell_complete=complete_file,
               help="log to a file [default:stdout]")
-@click.option("-L","--log-level", default="info",
+@click.option("-L","--log-level", default="info", shell_complete=complete_log_level,
               help="set logging level [default:info]")
 @click.group("winch", **cmddef)
 @click.pass_context
@@ -203,11 +208,11 @@ def selection(none_is_all=False):
 
         It provides a single 'inodes' attribute
         '''
-        @click.option("-k","--kind", default=None, type=str,
+        @click.option("-k","--kind", default=None, type=str, shell_complete=complete_kind,
                       help='Limit to I-nodes made from K-node regardless of path')
-        @click.option("-d","--deps", default=None, type=str,
+        @click.option("-d","--deps", default=None, type=str, shell_complete=complete_dep,
                       help='Limit to I-nodes on which the given inode depends.')
-        @click.option("-i","--instances", default=None, type=str,
+        @click.option("-i","--instances", default=None, type=str, shell_complete=complete_instances,
                       help='Limit to specific I-nodes.')
         @click.pass_context
         @functools.wraps(func)
@@ -229,11 +234,11 @@ def old_select_options(func):
     '''
     Add the old-paradigm I-node selection options (-k/-d/-i) to a command.
     '''
-    func = click.option("-i","--instances", default=None, type=str,
+    func = click.option("-i","--instances", default=None, type=str, shell_complete=complete_instances,
                         help='Limit to specific I-nodes (old paradigm).')(func)
-    func = click.option("-d","--deps", default=None, type=str,
+    func = click.option("-d","--deps", default=None, type=str, shell_complete=complete_dep,
                         help='Limit to I-nodes on which the given inode depends (old paradigm).')(func)
-    func = click.option("-k","--kind", default=None, type=str,
+    func = click.option("-k","--kind", default=None, type=str, shell_complete=complete_kind,
                         help='Limit to I-nodes made from K-node regardless of path (old paradigm).')(func)
     return func
 
@@ -242,10 +247,11 @@ def recipe_select_options(func):
     '''
     Add the new-paradigm recipe-selector options (NAME/--stack/--set) to a command.
     '''
-    func = click.argument("name", required=False)(func)
+    func = click.argument("name", required=False, shell_complete=complete_recipe)(func)
     func = click.option("--set", "sets", multiple=True, metavar="LAYER.VAR=VALUE",
+                        shell_complete=complete_set,
                         help='Override a layer variable (repeatable, new paradigm).')(func)
-    func = click.option("--stack", default=None,
+    func = click.option("--stack", default=None, shell_complete=complete_stack,
                         help='Anonymous recipe: comma-separated layer names (new paradigm).')(func)
     return func
 
@@ -346,8 +352,10 @@ def cmd_list(ctx, name, stack, sets, kind, deps, instances, template, long):
 ))
 @selection()
 @click.option("--containerfile-attribute", default="containerfile",
+              shell_complete=complete_attribute,
               help="Name the attribute providing the Containerfile content")
 @click.option("--image-attribute", default="image",
+              shell_complete=complete_attribute,
               help="Name the attribute providing the image name")
 @click.option("-r","--rebuild", default="all",
               type=click.Choice(["none","all","deps","last"]),
@@ -356,6 +364,7 @@ def cmd_list(ctx, name, stack, sets, kind, deps, instances, template, long):
               type=click.Choice(["none","all","deps","last"]),
               help="Force a rebuild by removing existing image that maps the selector")              
 @click.option("-o","--outpath", default='winch-contexts/{image}/Containerfile',
+              shell_complete=complete_file,
               help='A file path name for output files, may include "{format}" markup')
 @click.argument("args", nargs=-1, type=click.UNPROCESSED)
 @click.pass_context
@@ -442,13 +451,16 @@ def _build_inodes(graph, inodes, containerfile_attribute, image_attribute,
 @cli.command("recipe", context_settings=dict(
     ignore_unknown_options=True,
     allow_extra_args=True))
-@click.option("--stack", default=None,
+@click.option("--stack", default=None, shell_complete=complete_stack,
               help="Anonymous recipe: a comma-separated list of layer names")
 @click.option("--set", "sets", multiple=True, metavar="LAYER.VAR=VALUE",
+              shell_complete=complete_set,
               help="Override a layer variable (repeatable, highest precedence)")
 @click.option("--containerfile-attribute", default="containerfile",
+              shell_complete=complete_attribute,
               help="Name the attribute providing the Containerfile content")
 @click.option("--image-attribute", default="image",
+              shell_complete=complete_attribute,
               help="Name the attribute providing the image name")
 @click.option("-r","--rebuild", default="all",
               type=click.Choice(["none","all","deps","last"]),
@@ -457,8 +469,9 @@ def _build_inodes(graph, inodes, containerfile_attribute, image_attribute,
               type=click.Choice(["none","all","deps","last"]),
               help="Force a rebuild by removing existing image that maps the selector")
 @click.option("-o","--outpath", default='winch-contexts/{kind}-{node}/Containerfile',
+              shell_complete=complete_file,
               help='A file path name for output files, may include "{format}" markup')
-@click.argument("name", required=False)
+@click.argument("name", required=False, shell_complete=complete_recipe)
 @click.argument("args", nargs=-1, type=click.UNPROCESSED)
 @click.pass_context
 def recipe(ctx, stack, sets, containerfile_attribute, image_attribute,
@@ -532,11 +545,12 @@ def recipe(ctx, stack, sets, containerfile_attribute, image_attribute,
     # the in-container command ourselves.
     allow_interspersed_args=False))
 @click.option("--set", "sets", multiple=True, metavar="LAYER.VAR=VALUE",
+              shell_complete=complete_set,
               help="Override a layer variable when the run names a recipe "
                    "(repeatable, highest precedence)")
 @click.option("-n", "--dry-run", is_flag=True, default=False,
               help="Print the assembled 'podman run' command and do not run it")
-@click.argument("name")
+@click.argument("name", shell_complete=complete_run)
 @click.argument("args", nargs=-1, type=click.UNPROCESSED)
 @click.pass_context
 def run(ctx, sets, dry_run, name, args):
@@ -584,10 +598,11 @@ def run(ctx, sets, dry_run, name, args):
 @recipe_select_options
 @old_select_options
 @click.option("-T", "--template-attribute", default=None,
+              shell_complete=complete_attribute,
               help="Name the attribute providing the content to render")
 @click.option("-t", "--template", default=None,
               help="The template text to render")
-@click.option("-o","--outpath", default=None,
+@click.option("-o","--outpath", default=None, shell_complete=complete_file,
               help='A file path name for output files, may include "{format}" markup')
 @click.pass_context
 def render(ctx, name, stack, sets, kind, deps, instances,
@@ -626,9 +641,9 @@ def render(ctx, name, stack, sets, kind, deps, instances,
 
 
 @cli.command("extract")
-@click.option("-i","--image", default=None, type=str,
+@click.option("-i","--image", default=None, type=str, shell_complete=complete_image,
               help='Name the podman image.')
-@click.option("-o","--output", default=".", type=str,
+@click.option("-o","--output", default=".", type=str, shell_complete=complete_file,
               help='Path of file or directory to save extracted file.')
 @click.argument("path")
 def extract(image, output, path):
@@ -641,7 +656,7 @@ def extract(image, output, path):
 
 @cli.command("dot")
 @recipe_select_options
-@click.option("-o","--output", default="/dev/stdout",
+@click.option("-o","--output", default="/dev/stdout", shell_complete=complete_file,
               help='Output for dot content')
 @click.option("-t","--template", default="{image}\n{node}",
               help="The template node label")
