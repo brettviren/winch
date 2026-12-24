@@ -6,6 +6,7 @@ Command line interface to winch.
 
 import click
 
+from .completions import add_completions
 from .util import setup_logging, debug, warn, error, self_format, assure_file, SafeDict, looks_like_digest
 from .config import (load_config, build_search_path, parse as parse_config,
                      parse_runs, ConfigError)
@@ -115,6 +116,8 @@ def cli(ctx, config, paths, log_output, log_level):
     '''
     winch - Wire-Cell Toolkit image node container harness
     '''
+    if ctx.invoked_subcommand == "completions":
+        return  # needs no config nor logging, so works even when these are broken
     setup_logging(log_output, log_level)
     search = build_search_path(paths)
     try:
@@ -124,6 +127,9 @@ def cli(ctx, config, paths, log_output, log_level):
 
     ctx.obj = Main(cfg)
     return
+
+
+add_completions(cli, "winch")
 
 
 @cli.command("kpaths")

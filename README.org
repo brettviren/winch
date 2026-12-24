@@ -52,6 +52,20 @@ $ winch <command> --help
 
 If you installed as a ~uv tool~ add =~/.local/bin= to your ~$PATH~ or prefix ~uvx~ as in: ~uvx winch~.
 
+** Shell completion
+
+*winch* can generate completion code for bash, zsh and fish:
+
+#+begin_example
+$ winch completions                  # print code for the current shell
+$ winch completions -s fish          # ... for a given shell
+$ winch completions -i               # install it where bash or fish finds it
+$ winch completions -s zsh -o ~/.zfunc/_winch
+#+end_example
+
+For zsh, put ~fpath+=~/.zfunc~ before ~compinit~ in =~/.zshrc=.  An existing file
+is only overwritten with ~-f/--force~.  No *winch* configuration file is needed.
+
 ** Commands
 
 Most *winch* commands require a *winch* configuration file.  Here we will give
