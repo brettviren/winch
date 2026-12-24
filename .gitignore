@@ -27,3 +27,4 @@ cut*
 .envrc
 
 native
+uv.lock
